@@ -50,33 +50,31 @@ node('remote-node') {
 
         stage('Build & Install Dependencies') {
             echo 'installing dependencies.'
-            sh 'npm install'
             sh 'npm list -g pm2 || npm install pm2 -g' 
         }
-        
-    }
 
-    stage('Test') {
-        echo 'Running syntax and smoke tests...'
-        sh 'node --check server.js'
-        echo "Tests completed successfully."
-    }
-
-    if (params.DEPLOY_PROD) {
-        stage('Deploy') {
-            withEnv(["GIT_BRANCH=${params.A_BRANCH}", "JENKINS_NODE_COOKIE=dontKillMe"]) {
-                sh '''
-                    if pm2 list | grep -q "NODE-APP"; then
-                        pm2 delete NODE-APP
-                    fi
-
-                    pm2 start server.js --name "NODE-APP" --update-env
-                    pm2 save
-                '''
-            }
-            echo 'Application deployed successfully.'
+        stage('Test') {
+            echo 'Running syntax and smoke tests...'
+            sh 'node --check server.js'
+            echo "Tests completed successfully."
         }
-    } else {
-        echo 'Deployment stage skipped.'
+
+        if (params.DEPLOY_PROD) {
+            stage('Deploy') {
+                withEnv(["GIT_BRANCH=${params.A_BRANCH}", "JENKINS_NODE_COOKIE=dontKillMe"]) {
+                    sh '''
+                        if pm2 list | grep -q "NODE-APP"; then
+                            pm2 delete NODE-APP
+                        fi
+
+                        pm2 start server.js --name "NODE-APP" --update-env
+                        pm2 save
+                    '''
+                }
+                echo 'Application deployed successfully.'
+            }
+        } else {
+            echo 'Deployment stage skipped.'
+        }   
     }
 }
