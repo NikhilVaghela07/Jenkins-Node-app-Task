@@ -12,7 +12,7 @@ node('remote-node') {
             ), 
             booleanParam(
                 name: 'DEPLOY_PROD', 
-                defaultValue: true, 
+                defaultValue: false, 
                 description: 'Select if you want to deploy to production'
             )
         ])
