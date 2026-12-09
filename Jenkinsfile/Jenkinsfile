@@ -20,6 +20,9 @@ properties([
                 genericVariables: [
                     [key: 'WEBHOOK_BRANCH', value: '$.ref']
                 ],
+                // genericRequestVariables: [
+                //     [key: 'PROD_ACCESS', value: '']
+                // ],
                 causeString: 'Triggered by a push to $WEBHOOK_BRANCH',
                 tokenCredentialId: 'generic-token',
                 printContributedVariables: false,
@@ -58,7 +61,8 @@ node('remote-node') {
             sh 'node --check server.js'
             echo "Tests completed successfully."
         }
-
+        
+        // prod_access = env.PROD_ACCESS
         if (params.DEPLOY_PROD) {
             stage('Deploy') {
                 withEnv(["GIT_BRANCH=${params.A_BRANCH}", "JENKINS_NODE_COOKIE=dontKillMe"]) {
